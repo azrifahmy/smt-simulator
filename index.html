@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMT Virtual Training Simulator — Modul Pematerian SMD</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PENGEPALA ATAS & PENUKAR MOD -->
+    <header class="top-header">
+      <div class="header-left">
+        <button id="btnToggleDrawer" class="btn-icon mobile-only" aria-label="Senarai Latihan" title="Senarai Latihan">
+          ☰
+        </button>
+        <div class="brand-mark" aria-label="Logo SMT">
+          <svg viewBox="0 0 40 40" width="38" height="38" role="img" aria-label="Logo Ringkas SMT">
+            <defs>
+              <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fb7185" />
+                <stop offset="100%" stop-color="#f43f5e" />
+              </linearGradient>
+              <linearGradient id="p2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24" />
+                <stop offset="100%" stop-color="#fb923c" />
+              </linearGradient>
+              <linearGradient id="p3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+              <linearGradient id="p4" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#a855f7" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+            </defs>
+            <path d="M20 20 C12 20, 7 14, 11 8 C15 3, 22 9, 20 20 Z" fill="url(#p1)" />
+            <path d="M20 20 C20 12, 26 7, 32 11 C37 15, 31 22, 20 20 Z" fill="url(#p2)" />
+            <path d="M20 20 C28 20, 33 26, 29 32 C25 37, 18 31, 20 20 Z" fill="url(#p3)" />
+            <path d="M20 20 C20 28, 14 33, 8 29 C3 25, 9 18, 20 20 Z" fill="url(#p4)" />
+            <circle cx="20" cy="20" r="3" fill="#ffffff" opacity="0.85" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SMT Virtual Training Simulator — Modul Pematerian SMD</h1>
+          <div class="module-indicator">
+            <span id="headerExerciseBadge" class="pill pill-accent">Latihan 1/10</span>
+            <span id="headerExerciseName" class="module-name">Perintang Cip 1206</span>
+            <span class="sep">•</span>
+            <span id="headerProgressText" class="progress-text">0/10 Lulus</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnResetView" class="btn btn-secondary" title="Pulihkan sudut kamera asal">
+          ↺ Reset Pandangan
+        </button>
+        <button id="btnToggleVr" class="btn btn-vr" aria-pressed="false" title="Aktifkan Mod VR Stereoskopik">
+          🥽 Mod VR
+        </button>
+      </div>
+    </header>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="workspace-layout">
+      <!-- PANEL KIRI: SENARAI 10 LATIHAN -->
+      <aside id="exerciseSidebar" class="sidebar-panel" aria-label="Senarai Latihan SMD">
+        <div class="panel-header">
+          <div>
+            <h2>Kurikulum 10 Latihan SMD</h2>
+            <p class="panel-sub">Pilih modul latihan pematerian &amp; rework</p>
+          </div>
+          <button id="btnCloseDrawer" class="btn-icon mobile-only" aria-label="Tutup panel">✕</button>
+        </div>
+
+        <div id="exerciseList" class="exercise-list"></div>
+
+        <div class="sidebar-footer">
+          <div class="overall-meter">
+            <div class="meter-label">
+              <span>Kemajuan Keseluruhan</span>
+              <strong id="overallPercent">0%</strong>
+            </div>
+            <div class="meter-track">
+              <div id="overallBar" class="meter-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <button id="btnResetProgress" class="btn-link">Set Semula Rekod Kemajuan</button>
+        </div>
+      </aside>
+
+      <!-- RUANG KERJA TENGAH: KANVAS 3D + HUD -->
+      <section class="viewport-stage">
+        <!-- Bar alat pantas 2 baris atas kanvas -->
+        <div class="tool-dock" role="toolbar" aria-label="Peralatan Pematerian">
+          <div class="dock-row dock-tools">
+            <button class="tool-btn tool-flux" data-tool="flux" title="Sapu fluks pada pad">
+              <span class="tool-ico">💧</span>
+              <span class="tool-lbl">Fluks</span>
+            </button>
+            <button class="tool-btn tool-tweezers" data-tool="tweezers" title="Letak atau angkat komponen">
+              <span class="tool-ico">🥢</span>
+              <span class="tool-lbl">Pinset</span>
+            </button>
+            <button class="tool-btn tool-iron active" data-tool="iron" title="Pateri menggunakan Besi Pemateri">
+              <span class="tool-ico">🔥</span>
+              <span class="tool-lbl">Pemateri</span>
+            </button>
+            <button class="tool-btn tool-hotair" data-tool="hotair" title="Panaskan semua kaki dengan Udara Panas">
+              <span class="tool-ico">💨</span>
+              <span class="tool-lbl">Udara Panas</span>
+            </button>
+            <button class="tool-btn tool-wick" data-tool="wick" title="Sedut lebihan pateri atau jambatan pateri">
+              <span class="tool-ico">🪢</span>
+              <span class="tool-lbl">Solder Wick</span>
+            </button>
+          </div>
+
+          <div class="dock-row dock-actions">
+            <button class="tool-btn tool-inspect" data-tool="inspect" title="Periksa pad atau sambungan">
+              <span class="tool-ico">🔍</span>
+              <span class="tool-lbl">Periksa</span>
+            </button>
+            <button id="btnRotateComp" class="btn btn-action-peach" title="Putar orientasi komponen 90 darjah">
+              ↻ Putar 90°
+            </button>
+            <button id="btnResetExercise" class="btn btn-action-lav" title="Mulakan semula latihan semasa">
+              ⟲ Ulang
+            </button>
+            <button id="btnInspectQuality" class="btn btn-action-teal" title="Jalankan pemeriksaan kualiti IPC">
+              ✓ Periksa Kualiti
+            </button>
+          </div>
+        </div>
+
+        <!-- Kawasan Kanvas 3D -->
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="pcbCanvas"></canvas>
+
+          <!-- Bar Langkah Aktif (Nipis & Tidak Menghalang Ruang Kerja) -->
+          <div id="activeStepBar" class="active-step-bar hud-auto-fade">
+            <span id="activeStepPill" class="active-step-pill">Langkah 1/4</span>
+            <span id="activeStepText" class="active-step-text">Sapu fluks pada pad PCB.</span>
+            <button id="btnToggleGuidance" class="btn-step-toggle" aria-expanded="false">
+              Lihat Semua Langkah
+            </button>
+          </div>
+
+          <!-- Laci Panduan Langkah Demi Langkah (Boleh Lipat dengan 1 Klik '<') -->
+          <div id="guidanceDrawer" class="guidance-drawer collapsed hud-auto-fade" aria-hidden="true">
+            <div class="guidance-header">
+              <span>PANDUAN LANGKAH DEMI LANGKAH (<span id="stepProgressCount" class="step-count">0/4</span>)</span>
+              <button id="btnCollapseGuidance" class="btn-collapse" title="Tutup panel panduan">&lt;</button>
+            </div>
+            <ol id="stepChecklist" class="step-checklist"></ol>
+            <div id="exerciseTipNote" class="tip-note"></div>
+          </div>
+
+          <!-- Kawalan Kamera Terapung (Kanan Atas) -->
+          <div class="camera-hud">
+            <div class="cam-group">
+              <button id="btnZoomIn" class="cam-btn" title="Zum Masuk">+</button>
+              <span id="zoomReadout" class="zoom-readout">1.1x</span>
+              <button id="btnZoomOut" class="cam-btn" title="Zum Keluar">−</button>
+            </div>
+            <div class="cam-group">
+              <button id="btnViewTop" class="cam-btn cam-text" title="Pandangan Atas 90°">Atas</button>
+              <button id="btnViewIso" class="cam-btn cam-text" title="Pandangan Isometrik 3D">3D</button>
+            </div>
+            <button id="btnCamLockMode" class="cam-btn cam-text" title="Tukar mod seretan antara Auto, Orbit, dan Sorot">
+              Seret: Auto
+            </button>
+          </div>
+
+          <!-- Meter Haba Pad Langsung -->
+          <div id="thermalHud" class="thermal-hud hidden">
+            <span id="thermalPadLabel">Pad 1</span>
+            <div class="thermal-bar-track">
+              <div id="thermalBarFill" class="thermal-bar-fill"></div>
+            </div>
+            <span id="thermalStateText">Memanas...</span>
+          </div>
+
+          <!-- Kad Status Kompak Kiri Bawah: PERALATAN / KOMPONEN DIPILIH -->
+          <div class="status-card hud-auto-fade" id="statusCard">
+            <div class="status-card-header">
+              <span class="status-kicker">PERALATAN / KOMPONEN DIPILIH</span>
+              <div class="status-header-right">
+                <span id="statusBadge" class="status-badge badge-ok">SUHU OPTIMUM</span>
+                <button id="btnToggleStatusCard" class="btn-collapse" title="Lipat / Buka kad peralatan" aria-expanded="true">&lt;</button>
+              </div>
+            </div>
+
+            <div id="statusCardBody" class="status-card-body">
+              <div class="status-main">
+                <div class="status-title-row">
+                  <strong id="selectedToolTitle">Besi Pemateri Kawalan Suhu</strong>
+                  <span id="selectedTempBadge" class="temp-chip">345°C</span>
+                </div>
+                <p id="selectedToolDesc" class="status-desc"></p>
+
+                <!-- Kawalan Suhu & Mata Pemateri Dinamik -->
+                <div id="toolControlsArea" class="tool-controls">
+                  <div id="tempControlRow" class="control-row">
+                    <label for="tempSlider">Suhu Sasaran: <strong id="tempSliderVal">345°C</strong></label>
+                    <input id="tempSlider" type="range" min="260" max="430" step="5" value="345" />
+                    <div class="temp-rec">Cadangan latihan: <span id="recTempSpan">330°C – 360°C</span></div>
+                  </div>
+                  <div id="tipControlRow" class="control-row">
+                    <label for="tipSelect">Mata Pemateri (Tip):</label>
+                    <select id="tipSelect"></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Petunjuk Kawalan Bawah -->
+          <div class="canvas-hint-bar">
+            Seret untuk pandang/orbit • Skrol/butang untuk zum • Klik komponen atau pad
+          </div>
+
+          <!-- Pemberitahuan Toast -->
+          <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN: INFO OBJEKTIF & DULANG KOMPONEN -->
+      <aside class="inspector-panel" aria-label="Maklumat Latihan dan Komponen">
+        <div class="card-block">
+          <div class="card-kicker">OBJEKTIF LATIHAN</div>
+          <h3 id="detailTitle">Latihan 1: Perintang Cip 1206</h3>
+          <p id="detailObjective" class="detail-text"></p>
+          <div class="spec-grid">
+            <div class="spec-item">
+              <span>Komponen</span>
+              <strong id="specComponent">R1 — 1206</strong>
+            </div>
+            <div class="spec-item">
+              <span>Tapak (Footprint)</span>
+              <strong id="specFootprint">1206</strong>
+            </div>
+            <div class="spec-item">
+              <span>Suhu Disyorkan</span>
+              <strong id="specTemp">330°C – 360°C</strong>
+            </div>
+            <div class="spec-item">
+              <span>Mata Disyorkan</span>
+              <strong id="specTip">Mata Pahat</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-block">
+          <div class="card-kicker">STATUS KOMPONEN &amp; PAD</div>
+          <div id="componentStatusChip" class="comp-chip">
+            <span class="dot dot-pending"></span>
+            <span id="componentStatusText">Komponen di dalam dulang — guna Pinset untuk letak</span>
+          </div>
+          <div id="padTelemetryList" class="pad-telemetry-list"></div>
+        </div>
+
+        <div class="card-block">
+          <div class="card-kicker">PETUNJUK KECACATAN IPC</div>
+          <ul class="legend-list">
+            <li><span class="leg-swatch good"></span> <strong>Fillet Baik:</strong> Cekung, licin &amp; berkilat</li>
+            <li><span class="leg-swatch cold"></span> <strong>Pateri Sejuk:</strong> Kusam &amp; berbiji (suhu rendah)</li>
+            <li><span class="leg-swatch bridge"></span> <strong>Jambatan Pateri:</strong> Pintas antara pin bersebelahan</li>
+            <li><span class="leg-swatch lifted"></span> <strong>Pad Terangkat:</strong> Terlalu panas / dipaksa</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL PEMERIKSAAN KUALITI IPC -->
+  <div id="inspectionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inspModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="status-kicker">LAPORAN PEMERIKSAAN VISUAL (INSPIRASI IPC-A-610)</span>
+          <h2 id="inspModalTitle">Keputusan Pematerian</h2>
+        </div>
+        <button id="btnCloseModal" class="btn-icon" aria-label="Tutup laporan">✕</button>
+      </div>
+
+      <div class="insp-hero">
+        <div class="insp-verdict-box">
+          <div id="inspVerdictBadge" class="verdict-badge verdict-pass">LULUS</div>
+          <div class="score-readout">
+            Markah: <strong id="inspScore">95</strong><span>/100</span>
+          </div>
+        </div>
+        <div id="inspIllustration" class="insp-illustration"></div>
+      </div>
+
+      <div class="insp-columns">
+        <div class="insp-col insp-good">
+          <h4>✓ Apa yang Betul</h4>
+          <ul id="inspGoodList"></ul>
+        </div>
+        <div class="insp-col insp-warn">
+          <h4>⚠ Isu / Perlu Pembaikan</h4>
+          <ul id="inspIssueList"></ul>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnModalRepair" class="btn btn-secondary">Kembali Baiki</button>
+        <button id="btnModalRetry" class="btn btn-secondary">Ulang Latihan</button>
+        <button id="btnModalNext" class="btn btn-primary">Latihan Seterusnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/exercises.js" defer></script>
+  <script src="js/renderer3d.js" defer></script>
+  <script src="js/simulator.js" defer></script>
+</body>
+</html>
